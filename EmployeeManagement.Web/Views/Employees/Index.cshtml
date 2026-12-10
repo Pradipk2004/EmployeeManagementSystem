@@ -1,0 +1,239 @@
+﻿
+@model List<EmployeeManagement.Web.ViewModels.EmployeeViewModel>
+
+@{
+    ViewData["Title"] = "Employees";
+
+    int currentPage = Convert.ToInt32(ViewBag.PageNumber ?? 1);
+    int totalPages = Convert.ToInt32(ViewBag.TotalPages ?? 0);
+    int totalCount = Convert.ToInt32(ViewBag.TotalCount ?? 0);
+
+    int? selectedDepartmentId = ViewBag.SelectedDepartmentId == null
+        ? null
+        : Convert.ToInt32(ViewBag.SelectedDepartmentId);
+
+    string searchTerm = ViewBag.SearchTerm as string ?? "";
+
+    var departments =
+        ViewBag.Departments as List<EmployeeManagement.Web.ViewModels.DepartmentViewModel>
+        ?? new List<EmployeeManagement.Web.ViewModels.DepartmentViewModel>();
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Employee Management</h2>
+
+        <a asp-controller="Employees"
+           asp-action="Create"
+           class="btn btn-primary">
+            Add Employee
+        </a>
+    </div>
+
+    @* Success message *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @* Error messages *@
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @* Search and department filter *@
+    <form asp-controller="Employees"
+          asp-action="Index"
+          method="get"
+          class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <input type="text"
+                   name="searchTerm"
+                   value="@searchTerm"
+                   class="form-control"
+                   placeholder="Search by name or email..." />
+        </div>
+
+        <div class="col-md-4">
+            <select name="departmentId" class="form-select">
+
+                <option value="">All Departments</option>
+
+                @foreach (var department in departments)
+                {
+                    if (selectedDepartmentId == department.DepartmentId)
+                    {
+                        <option value="@department.DepartmentId" selected>
+                            @department.DepartmentName
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@department.DepartmentId">
+                            @department.DepartmentName
+                        </option>
+                    }
+                }
+
+            </select>
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Apply Filter
+            </button>
+        </div>
+
+        <div class="col-auto">
+            <a asp-controller="Employees"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Clear
+            </a>
+        </div>
+
+    </form>
+
+    @* Employee table *@
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No employees found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Salary</th>
+                    <th>Department</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var employee in Model)
+                {
+                    <tr>
+                        <td>@employee.EmployeeId</td>
+
+                        <td>
+                            @employee.FirstName @employee.LastName
+                        </td>
+
+                        <td>@employee.Email</td>
+
+                        <td>@employee.Salary</td>
+
+                        <td>@employee.DepartmentName</td>
+
+                        <td>
+                            <a asp-controller="Employees"
+                               asp-action="Edit"
+                               asp-route-id="@employee.EmployeeId"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <a asp-controller="Employees"
+                               asp-action="Delete"
+                               asp-route-id="@employee.EmployeeId"
+                               class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+                            <a asp-action="Details"
+                               asp-route-id="@employee.EmployeeId"
+                               class="btn btn-info btn-sm">
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    }
+
+    @* Employee count and pagination *@
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <p class="text-muted">
+            Total Employees: @totalCount
+            | Page @currentPage of @Math.Max(totalPages, 1)
+        </p>
+
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Employee pagination">
+
+            <ul class="pagination justify-content-center">
+
+                @* Previous button *@
+                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@(currentPage - 1)"
+                       asp-route-searchTerm="@searchTerm"
+                       asp-route-departmentId="@selectedDepartmentId">
+                        Previous
+                    </a>
+
+                </li>
+
+                @* Page numbers *@
+                @for (int pageIndex = 1; pageIndex <= totalPages; pageIndex++)
+                {
+                    <li class="page-item @(pageIndex == currentPage ? "active" : "")">
+
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pageNumber="@pageIndex"
+                           asp-route-searchTerm="@searchTerm"
+                           asp-route-departmentId="@selectedDepartmentId">
+                            @pageIndex
+                        </a>
+
+                    </li>
+                }
+
+                @* Next button *@
+                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@(currentPage + 1)"
+                       asp-route-searchTerm="@searchTerm"
+                       asp-route-departmentId="@selectedDepartmentId">
+                        Next
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+    }
+
+</div>

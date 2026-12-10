@@ -1,0 +1,191 @@
+﻿@model List<EmployeeManagement.Web.ViewModels.AttendanceViewModel>
+
+@{
+    ViewData["Title"] = "Attendance Management";
+
+    var employees =
+        ViewBag.Employees as List<EmployeeManagement.Web.ViewModels.EmployeeViewModel>
+        ?? new List<EmployeeManagement.Web.ViewModels.EmployeeViewModel>();
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Attendance Management</h2>
+    </div>
+
+    @* Success message *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @* Error message *@
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @* Attendance Actions *@
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Attendance Actions</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post" class="row g-3">
+
+                @Html.AntiForgeryToken()
+
+                <div class="col-md-5">
+
+                    <label for="employeeId" class="form-label">
+                        Select Employee
+                    </label>
+
+                    <select id="employeeId"
+                            name="employeeId"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Employee</option>
+
+                        @foreach (var employee in employees)
+                        {
+                            <option value="@employee.EmployeeId">
+                                @employee.FirstName @employee.LastName
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+
+                    <button type="submit"
+                            formaction="@Url.Action("CheckIn", "Attendance")"
+                            formmethod="post"
+                            class="btn btn-success w-100">
+                        Check In
+                    </button>
+
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+
+                    <button type="submit"
+                            formaction="@Url.Action("CheckOut", "Attendance")"
+                            formmethod="post"
+                            class="btn btn-danger w-100">
+                        Check Out
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    @* Attendance Records *@
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Attendance Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="alert alert-info">
+                    No attendance records found.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Check-In</th>
+                                <th>Check-Out</th>
+                                <th>Status</th>
+                                <th>Working Hours</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var attendance in Model)
+                            {
+                                <tr>
+
+                                    <td>@attendance.AttendanceId</td>
+
+                                    <td>@attendance.EmployeeName</td>
+
+                                    <td>
+                                        @attendance.AttendanceDate.ToString("dd-MM-yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(attendance.CheckIn?.ToString("hh:mm tt") ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(attendance.CheckOut?.ToString("hh:mm tt") ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @if (attendance.Status == "Present")
+                                        {
+                                            <span class="badge bg-success">
+                                                Present
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                @attendance.Status
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(attendance.WorkingHours?.ToString("0.00") ?? "-")
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

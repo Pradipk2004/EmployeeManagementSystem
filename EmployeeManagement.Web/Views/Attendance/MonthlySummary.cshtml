@@ -1,0 +1,250 @@
+﻿@model EmployeeManagement.Web.ViewModels.MonthlyAttendanceSummaryViewModel
+
+@{
+    ViewData["Title"] = "Monthly Attendance Summary";
+
+    var employees =
+        ViewBag.Employees as List<EmployeeManagement.Web.ViewModels.EmployeeViewModel>
+        ?? new List<EmployeeManagement.Web.ViewModels.EmployeeViewModel>();
+
+    int? selectedEmployeeId = ViewBag.SelectedEmployeeId == null
+        ? null
+        : Convert.ToInt32(ViewBag.SelectedEmployeeId);
+
+    int selectedMonth = Convert.ToInt32(
+        ViewBag.SelectedMonth ?? DateTime.Today.Month);
+
+    int selectedYear = Convert.ToInt32(
+        ViewBag.SelectedYear ?? DateTime.Today.Year);
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Monthly Attendance Summary</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            @foreach (var error in ViewData.ModelState.Values
+                .SelectMany(v => v.Errors))
+            {
+                <div>@error.ErrorMessage</div>
+            }
+        </div>
+    }
+
+    @* Filter Form *@
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            Select Employee and Month
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Attendance"
+                  asp-action="MonthlySummary"
+                  method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">Employee</label>
+
+                        <select name="employeeId"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select Employee</option>
+
+                            @foreach (var employee in employees)
+                            {
+                                if (selectedEmployeeId == employee.EmployeeId)
+                                {
+                                    <option value="@employee.EmployeeId" selected>
+                                        @employee.FirstName @employee.LastName
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@employee.EmployeeId">
+                                        @employee.FirstName @employee.LastName
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">Month</label>
+
+                        <select name="month" class="form-select">
+
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                if (selectedMonth == i)
+                                {
+                                    <option value="@i" selected>
+                                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@i">
+                                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">Year</label>
+
+                        <input type="number"
+                               name="year"
+                               class="form-control"
+                               value="@selectedYear"
+                               min="2000"
+                               max="2100" />
+
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Generate
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    @* Monthly Summary Results *@
+    @if (Model != null)
+    {
+        <h4 class="mb-2">
+            Report: @Model.EmployeeName
+        </h4>
+
+        <p class="text-muted">
+            @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Model.Month)
+            @Model.Year
+        </p>
+
+        <div class="row g-3">
+
+            @* Present Days *@
+            <div class="col-md-4">
+
+                <div class="card shadow-sm border-success h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Present Days</h6>
+
+                        <h2 class="text-success">
+                            @Model.TotalPresentDays
+                        </h2>
+
+                    </div>
+                </div>
+
+            </div>
+
+            @* Absent Days *@
+            <div class="col-md-4">
+
+                <div class="card shadow-sm border-danger h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Absent Days</h6>
+
+                        <h2 class="text-danger">
+                            @Model.TotalAbsentDays
+                        </h2>
+
+                    </div>
+                </div>
+
+            </div>
+
+            @* Total Records *@
+            <div class="col-md-4">
+
+                <div class="card shadow-sm border-primary h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Total Records</h6>
+
+                        <h2 class="text-primary">
+                            @Model.TotalRecords
+                        </h2>
+
+                    </div>
+                </div>
+
+            </div>
+
+            @* Total Working Hours *@
+            <div class="col-md-6">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Total Working Hours</h6>
+
+                        <h2>
+                            @Model.TotalWorkingHours.ToString("F2")
+                        </h2>
+
+                    </div>
+                </div>
+
+            </div>
+
+            @* Average Working Hours *@
+            <div class="col-md-6">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">Average Working Hours</h6>
+
+                        <h2>
+                            @Model.AverageWorkingHours.ToString("F2")
+                        </h2>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

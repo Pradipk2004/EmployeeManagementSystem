@@ -1,0 +1,230 @@
+﻿@model List<EmployeeManagement.Web.ViewModels.LeaveRequestViewModel>
+
+@{
+    ViewData["Title"] = "Leave Requests";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "";
+
+    bool isAdminOrHr =
+        User.IsInRole("Admin") || User.IsInRole("HR");
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            @(isAdminOrHr ? "Leave Management Dashboard" : "My Leave History")
+        </h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Apply for Leave
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (isAdminOrHr)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <form asp-action="Index" method="get"
+                      class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Filter by Status</label>
+
+                        <select name="status" class="form-select">
+                            <option value=""
+                                    selected="@(selectedStatus == "")">
+                                All Requests
+                            </option>
+
+                            <option value="Pending"
+                                    selected="@(selectedStatus == "Pending")">
+                                Pending
+                            </option>
+
+                            <option value="Approved"
+                                    selected="@(selectedStatus == "Approved")">
+                                Approved
+                            </option>
+
+                            <option value="Rejected"
+                                    selected="@(selectedStatus == "Rejected")">
+                                Rejected
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary">
+                            Filter
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary">
+                            Reset
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+
+                            @if (isAdminOrHr)
+                            {
+                                <th>Employee</th>
+                            }
+
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Total Days</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+
+                            @if (isAdminOrHr)
+                            {
+                                <th>Actions</th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Any())
+                        {
+                            @foreach (var leave in Model)
+                            {
+                                <tr>
+                                    <td>@leave.LeaveRequestId</td>
+
+                                    @if (isAdminOrHr)
+                                    {
+                                        <td>@leave.EmployeeName</td>
+                                    }
+
+                                    <td>@leave.StartDate.ToString("dd-MM-yyyy")</td>
+                                    <td>@leave.EndDate.ToString("dd-MM-yyyy")</td>
+                                    <td>@leave.TotalDays</td>
+                                    <td>@leave.Reason</td>
+
+                                    <td>
+                                        @if (leave.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success">
+                                                Approved
+                                            </span>
+                                        }
+                                        else if (leave.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Rejected
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @if (isAdminOrHr)
+                                    {
+                                        <td>
+                                            @if (leave.Status == "Pending")
+                                            {
+                                                <div class="d-flex gap-2">
+
+                                                    <form asp-action="Approve"
+                                                          method="post">
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="id"
+                                                               value="@leave.LeaveRequestId" />
+
+                                                        <button type="submit"
+                                                                class="btn btn-success btn-sm">
+                                                            Approve
+                                                        </button>
+                                                    </form>
+
+                                                    <form asp-action="Reject"
+                                                          method="post">
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="id"
+                                                               value="@leave.LeaveRequestId" />
+
+                                                        <button type="submit"
+                                                                class="btn btn-danger btn-sm">
+                                                            Reject
+                                                        </button>
+                                                    </form>
+
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    Processed
+                                                </span>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="@(isAdminOrHr ? 8 : 6)"
+                                    class="text-center">
+                                    No leave requests found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
